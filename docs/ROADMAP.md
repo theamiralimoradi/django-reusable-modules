@@ -4,10 +4,13 @@
 - [x] Independent package layout
 - [x] Core, common and authentication foundations
 - [x] Package tests and lint workflow
-- [ ] Django test matrix and build/publish validation
+- [x] Initial role-based access control (RBAC)
 
 ## Phase 2 — Identity and security
-RBAC, object permissions, OTP/MFA adapters, password reset, email verification, API keys and rate limiting.
+- [x] Role and permission primitives
+- [x] Expiring role assignments
+- [ ] Object-level permissions and tenant-scoped authorization
+- [ ] OTP/MFA adapters, password reset, email verification, API keys and rate limiting
 
 ## Phase 3 — Commerce
 Payment adapters, ledger, wallet, invoices, refunds, orders, coupons and subscriptions.

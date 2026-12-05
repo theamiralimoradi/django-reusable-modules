@@ -1,2 +1,3 @@
-"""Optional authentication helpers for Django."""
-__version__="0.1.0"
+"""Authentication and authorization helpers for Django."""
+
+__version__ = "0.2.0"
