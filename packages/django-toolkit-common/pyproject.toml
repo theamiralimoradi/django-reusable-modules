@@ -1,0 +1,13 @@
+[build-system]
+requires=["hatchling"]
+build-backend="hatchling.build"
+[project]
+name="django-toolkit-common"
+version="0.1.0"
+description="Reusable generic helpers for Django projects."
+readme="README.md"
+requires-python=">=3.11"
+license={text="MIT"}
+dependencies=["Django>=5.2,<5.3"]
+[tool.hatch.build.targets.wheel]
+packages=["src/django_toolkit_common"]
