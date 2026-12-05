@@ -1,6 +1,6 @@
 # django-toolkit-auth
 
-Reusable authentication and role-based access control (RBAC) primitives for Django.
+Reusable authentication, role-based access control (RBAC), and object-level authorization primitives for Django.
 
 ## Install
 
@@ -12,7 +12,7 @@ Add the app to `INSTALLED_APPS` and run migrations:
 
 ```python
 INSTALLED_APPS = [
-    # ...
+    "django.contrib.contenttypes",
     "django_toolkit_auth",
 ]
 ```
@@ -21,17 +21,14 @@ INSTALLED_APPS = [
 python manage.py migrate
 ```
 
-## Create roles and permissions
+## Roles and permissions
 
 ```python
 from django_toolkit_auth.models import Permission, Role
 from django_toolkit_auth.rbac import assign_role, grant_permission, has_permission
 
 editor = Role.objects.create(name="Content Editor")
-publish = Permission.objects.create(
-    name="Publish articles",
-    codename="articles.publish",
-)
+publish = Permission.objects.create(name="Publish articles", codename="articles.publish")
 grant_permission(editor, publish)
 assign_role(request.user, editor)
 
@@ -39,9 +36,42 @@ if has_permission(request.user, "articles.publish"):
     ...
 ```
 
-Role slugs are generated from names when omitted. Use stable permission codenames such as
-`billing.invoice.read` or `users.invite`. Role assignment and permission grants are idempotent.
-Assignments can have an optional `expires_at`.
+Use stable permission codenames such as `billing.invoice.read` or `users.invite`.
+Role assignments and permission grants are idempotent. Assignments may have an optional
+`expires_at`.
+
+## Object-level permissions
+
+A user or role can receive permission for one saved model instance:
+
+```python
+from django_toolkit_auth.models import Permission, Role
+from django_toolkit_auth.object_permissions import (
+    grant_object_permission,
+    grant_role_object_permission,
+    has_object_permission,
+)
+
+view_invoice = Permission.objects.get(codename="billing.invoice.read")
+grant_object_permission(user, view_invoice, invoice, tenant_id="tenant-42")
+grant_role_object_permission(Role.objects.get(slug="accountant"), view_invoice, invoice,
+                             tenant_id="tenant-42")
+
+if has_object_permission(request.user, view_invoice, invoice, tenant_id="tenant-42"):
+    ...
+```
+
+The target must be saved. Object targets use Django ContentTypes, so the package can work with
+different Django models without requiring a permission field on each model. Role-based object
+grants respect role-assignment expiry.
+
+## Tenant scope
+
+Pass the tenant identifier on both grant and check operations. The check matches the exact
+tenant identifier; a grant for one tenant does not authorize access in another. An empty
+`tenant_id` is an unscoped grant and is checked only when the caller also uses the empty scope.
+The package does not determine the current tenant for you: derive it from trusted, authenticated
+request context and enforce tenant filtering in the queryset as well.
 
 ## Protect views
 
@@ -57,16 +87,12 @@ def editor_dashboard(request):
     ...
 ```
 
-For class-based views, use `PermissionRequiredMixin` or `RoleRequiredMixin` and set
-`permission_required` or `role_required`.
+For class-based views, use `PermissionRequiredMixin` or `RoleRequiredMixin`.
+Superusers bypass toolkit checks. Anonymous users are denied.
 
-Superusers bypass toolkit role and permission checks. Anonymous users are denied. Failed checks
-raise Django's `PermissionDenied` by default.
+## Security boundary
 
-## Scope and security
-
-This package provides application-level RBAC. It does not replace Django's built-in model
-permissions, authentication system, or object-level authorization. Enforce object ownership and
-tenant boundaries separately, and never rely on hiding UI controls as an authorization boundary.
-Create roles and permissions through trusted administrative code; do not expose unrestricted
-role/permission assignment to end users.
+This package provides application-level authorization primitives. It does not replace Django
+authentication, model permissions, queryset tenant isolation, or object ownership checks. Always
+filter querysets by the authenticated tenant before retrieving objects; do not rely on UI hiding.
+Do not expose unrestricted role or permission assignment to end users.

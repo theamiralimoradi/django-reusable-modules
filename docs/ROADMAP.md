@@ -3,13 +3,15 @@
 ## Phase 1 — Foundations
 - [x] Independent package layout
 - [x] Core, common and authentication foundations
-- [x] Package tests and lint workflow
 - [x] Initial role-based access control (RBAC)
+- [x] Object-level user and role permissions with tenant scope
 
 ## Phase 2 — Identity and security
 - [x] Role and permission primitives
 - [x] Expiring role assignments
-- [ ] Object-level permissions and tenant-scoped authorization
+- [x] Object-level permissions
+- [x] Explicit tenant-scoped permission checks
+- [ ] Tenant registry, membership and tenant context middleware
 - [ ] OTP/MFA adapters, password reset, email verification, API keys and rate limiting
 
 ## Phase 3 — Commerce
