@@ -1,4 +1,4 @@
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 
 
 class PermissionRequiredMixin:
@@ -10,9 +10,7 @@ class PermissionRequiredMixin:
         from .rbac import has_permission
 
         if not self.permission_required:
-            raise ImproperlyConfigured(
-                "Set permission_required on the view."
-            )
+            raise ImproperlyConfigured("Set permission_required on the view.")
         if not has_permission(request.user, self.permission_required):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
@@ -24,7 +22,6 @@ class RoleRequiredMixin:
     role_required = None
 
     def dispatch(self, request, *args, **kwargs):
-        from django.core.exceptions import ImproperlyConfigured
         from .rbac import has_role
 
         if not self.role_required:
