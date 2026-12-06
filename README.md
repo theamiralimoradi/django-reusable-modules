@@ -1,5 +1,7 @@
 # Django Reusable Modules
 
+![Project overview](docs/PROJECT_VISUAL.svg)
+
 [![CI](https://github.com/theamiralimoradi/django-reusable-modules/actions/workflows/quality.yml/badge.svg)](https://github.com/theamiralimoradi/django-reusable-modules/actions/workflows/quality.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Django](https://img.shields.io/badge/Django-5.x-092E20)](https://www.djangoproject.com/)
